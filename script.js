@@ -98,12 +98,7 @@ function getGraymost(colors) {
   let graymost = 0;
   let mindist = Infinity;
   for (const color of colors) {
-    const rgb = toRgb(color);
-    const r = rgb.r * .4;
-    const g = rgb.g * .5;
-    const b = rgb.b * .4;
-//    const {r,g,b} = toRgb(color);
-    const dist = Math.abs(r-g) + Math.abs(g-b) + Math.abs(r-b)*.4;
+    const dist = distance(color, grayscaleToRgbHex(toGrayscale(color)));
     if (dist < mindist) {
       mindist = dist;
       graymost = color
