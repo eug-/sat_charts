@@ -32,30 +32,45 @@ function renderChart(parent, color) {
   appendRow(parent, reduce(color, TONE));
   appendRow(parent, reduce(color, SHADE));
   appendRow(parent, [color, grayscaleToRgbHex(toGrayscale(color))]);
-  appendRow(parent, blendColors(color, complimentary(color), 9));
+  const complimentaryBlend = blendColors(color, complimentary(color), 9)
+  appendRow(parent, complimentaryBlend, (color)=>JSON.stringify(toRgb(color)));
+  const gray = getGraymost(complimentaryBlend);
+  const grayIndex = complimentaryBlend.indexOf(gray);
+  const graymost = [];
+  for (let i = 0; i < grayIndex; i++) {
+    graymost.push(-1);
+  }
+  graymost.push(gray);
+  appendRow(parent, graymost);
 }
 
-function appendRow(parent, colorArray) {
+function appendRow(parent, colorArray, opt_title) {
   const row = document.createElement('div');
   for (color of colorArray) {
-    row.appendChild(createSwatch(color));
+    const swatch = createSwatch(color);
+    if (opt_title) {
+      swatch.title = opt_title(color);
+    }
+    row.appendChild(swatch);
   }
   parent.appendChild(row);
 }
 function createSwatch(color) {
   const swatch = document.createElement('div');
   swatch.className = 'swatch';
-  const cssHex = toCssHex(color);
-  swatch.style.background = cssHex;
-  swatch.addEventListener('mousedown', () => {
-    canvas.style.background = cssHex;
-  });
-  swatch.addEventListener('mouseup', () => {
-    canvas.style.background = '';
-  });
-  swatch.addEventListener('mouseout', () => {
-    canvas.style.background = '';
-  });
+  if (color >= 0) {
+    const cssHex = toCssHex(color);
+    swatch.style.background = cssHex;
+    swatch.addEventListener('mousedown', () => {
+      canvas.style.background = cssHex;
+    });
+    swatch.addEventListener('mouseup', () => {
+      canvas.style.background = '';
+    });
+    swatch.addEventListener('mouseout', () => {
+      canvas.style.background = '';
+    });
+  }
   return swatch;
 }
 
@@ -78,6 +93,23 @@ function blendColors(colorStart, colorEnd, steps) {
     ));
   }
   return result;
+}
+function getGraymost(colors) {
+  let graymost = 0;
+  let mindist = Infinity;
+  for (const color of colors) {
+    const rgb = toRgb(color);
+    const r = rgb.r * .4;
+    const g = rgb.g * .5;
+    const b = rgb.b * .4;
+//    const {r,g,b} = toRgb(color);
+    const dist = Math.abs(r-g) + Math.abs(g-b) + Math.abs(r-b)*.4;
+    if (dist < mindist) {
+      mindist = dist;
+      graymost = color
+    }
+  }
+  return graymost;
 }
 // Conversion of color to grayscale using BT.709 / Luma
 // See https://en.wikipedia.org/wiki/Rec._709
