@@ -33,7 +33,7 @@ function renderChart(parent, color) {
   appendRow(parent, reduce(color, SHADE));
   appendRow(parent, [color, grayscaleToRgbHex(toGrayscale(color))]);
   const complimentaryBlend = blendColors(color, complimentary(color), 9)
-  appendRow(parent, complimentaryBlend, (color)=>JSON.stringify(toRgb(color)));
+  appendRow(parent, complimentaryBlend, grayDistDebug);
   const gray = getGraymost(complimentaryBlend);
   const grayIndex = complimentaryBlend.indexOf(gray);
   const graymost = [];
@@ -94,16 +94,30 @@ function blendColors(colorStart, colorEnd, steps) {
   }
   return result;
 }
+
+function grayDist(color) {
+    /*const rgb = toRgb(color);
+    const r = rgb.r * .4;
+    const g = rgb.g * .5;
+    const b = rgb.b * .4;*/
+    const {r,g,b} = toRgb(color);
+    const diffs = [Math.abs(r-g), Math.abs(g-b) * 3, Math.abs(r-b)];
+    return Math.sumPrecise(diffs);
+}
+function grayDistDebug(color) {
+  /*const rgb = toRgb(color);
+    const r = rgb.r * .4;
+    const g = rgb.g * .5;
+    const b = rgb.b * .4;*/
+    const {r,g,b} = toRgb(color);
+    const diffs = [Math.abs(r-g), Math.abs(g-b) * 3, Math.abs(r-b)];
+    return JSON.stringify(diffs);
+}
 function getGraymost(colors) {
   let graymost = 0;
   let mindist = Infinity;
   for (const color of colors) {
-    const rgb = toRgb(color);
-    const r = rgb.r * .4;
-    const g = rgb.g * .5;
-    const b = rgb.b * .4;
-//    const {r,g,b} = toRgb(color);
-    const dist = Math.abs(r-g) + Math.abs(g-b) + Math.abs(r-b)*.4;
+    const dist = grayDist(color);
     if (dist < mindist) {
       mindist = dist;
       graymost = color
