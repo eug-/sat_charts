@@ -121,8 +121,8 @@ function getGraymost(colors) {
 // See https://en.wikipedia.org/wiki/Rec._709
 function toGrayscale(color) {
   const {r,g,b} = toRgb(color);
-  return Math.round(0.2126*r + 0.7152*g + 0.0722*b);
-  //  return Math.round(0.35*r + 0.6*g + 0.1*b);
+  //return Math.round(0.2126*r + 0.7152*g + 0.0722*b);
+  return Math.round(0.35*r + 0.6*g + 0.1*b);
 }
 // Calculates distance between rgb values between 0 and 10.
 // 0 is the same color, 10 is as different as can be.
