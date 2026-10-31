@@ -16,11 +16,11 @@ function reduce(saturatedColor, reducerColor) {
   const steps = distance(saturatedColor, reducerColor)
   return blendColors(saturatedColor, reducerColor, Math.max(2,steps));
 }
-function complimentary(color) {
+function complementary(color) {
   const index = COLORS.indexOf(color);
   if (index < 0) {
     // Not one of the predefined colors, do calculation?
-    throw new Error("Unsupported complimentary origin");
+    throw new Error("Unsupported complementary origin");
   }
   // Shift 6 positions in the wheel
   return COLORS[(index + 6) % COLORS.length];
@@ -28,28 +28,33 @@ function complimentary(color) {
 
 //// Rendering
 function renderChart(parent, color) {
-  appendRow(parent, reduce(color, TINT));
-  appendRow(parent, reduce(color, TONE));
-  appendRow(parent, reduce(color, SHADE));
-  appendRow(parent, [color, grayscaleToRgbHex(toGrayscale(color))]);
-  const complimentaryBlend = blendColors(color, complimentary(color), 9)
-  appendRow(parent, complimentaryBlend, grayDistDebug);
-  const gray = getGraymost(complimentaryBlend);
-  const grayIndex = complimentaryBlend.indexOf(gray);
+  appendRow(parent, reduce(color, TINT), {label: 'tint'});
+  appendRow(parent, reduce(color, TONE), {label: 'tone'});
+  appendRow(parent, reduce(color, SHADE), {label: 'shade'});
+  appendRow(parent, [color, grayscaleToRgbHex(toGrayscale(color))], {label: 'value'});
+  const complementaryBlend = blendColors(color, complementary(color), 9)
+  appendRow(parent, complementaryBlend, {title: toCssHex, label: 'complement'});
+  const gray = getGraymost(complementaryBlend);
+  const grayIndex = complementaryBlend.indexOf(gray);
   const graymost = [];
   for (let i = 0; i < grayIndex; i++) {
     graymost.push(-1);
   }
   graymost.push(gray);
-  appendRow(parent, graymost);
+  appendRow(parent, graymost, {label: '*gray match'});
 }
 
-function appendRow(parent, colorArray, opt_title) {
+function appendRow(parent, colorArray, {label, title}) {
   const row = document.createElement('div');
+  if (label) {
+    const labelEl = document.createElement('label');
+    labelEl.innerText = label;
+    row.appendChild(labelEl);
+  }
   for (color of colorArray) {
     const swatch = createSwatch(color);
-    if (opt_title) {
-      swatch.title = opt_title(color);
+    if (title) {
+      swatch.title = title(color);
     }
     row.appendChild(swatch);
   }
@@ -96,22 +101,9 @@ function blendColors(colorStart, colorEnd, steps) {
 }
 
 function grayDist(color) {
-    /*const rgb = toRgb(color);
-    const r = rgb.r * .4;
-    const g = rgb.g * .5;
-    const b = rgb.b * .4;*/
     const {r,g,b} = toRgb(color);
     const diffs = [Math.abs(r-g), Math.abs(g-b) * 3, Math.abs(r-b)];
     return Math.sumPrecise(diffs);
-}
-function grayDistDebug(color) {
-  /*const rgb = toRgb(color);
-    const r = rgb.r * .4;
-    const g = rgb.g * .5;
-    const b = rgb.b * .4;*/
-    const {r,g,b} = toRgb(color);
-    const diffs = [Math.abs(r-g), Math.abs(g-b) * 3, Math.abs(r-b)];
-    return JSON.stringify(diffs);
 }
 function getGraymost(colors) {
   let graymost = 0;
@@ -129,8 +121,8 @@ function getGraymost(colors) {
 // See https://en.wikipedia.org/wiki/Rec._709
 function toGrayscale(color) {
   const {r,g,b} = toRgb(color);
-  //return Math.round(0.2126*r + 0.7152*g + 0.0722*b);
-    return Math.round(0.35*r + 0.6*g + 0.1*b);
+  return Math.round(0.2126*r + 0.7152*g + 0.0722*b);
+  //  return Math.round(0.35*r + 0.6*g + 0.1*b);
 }
 // Calculates distance between rgb values between 0 and 10.
 // 0 is the same color, 10 is as different as can be.
